@@ -22,7 +22,7 @@ in vec3 vW,vN,vL,vLN;in vec4 vE;flat in vec4 vC;flat in vec4 vT;out vec4 o;
 uniform vec3 uEye;uniform sampler2D uNoise;uniform samplerCube uCube;uniform float uWear,uTex,uRifle,uCap,uTime;uniform sampler2DShadow uShadow2;uniform mat4 uRifleM;uniform vec4 uLightP;uniform vec3 uLightC;
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 vec3 bump(vec3 N,float h){vec3 dx=dFdx(vW),dy=dFdy(vW),r1=cross(dy,N),r2=cross(N,dx);float d=dot(dx,r1);vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*N-g);}
-float sunVis(vec3 N){vec3 w=vW+N*.045;float a=h21(gl_FragCoord.xy*.37)*6.283;vec2 r=vec2(cos(a),sin(a))*.045;vec3 X=normalize(cross(uSun,vec3(0,1,0))),Y=cross(X,uSun);
+float sunVis(vec3 N){vec3 w=vW+N*(vE.z+vE.w<.00001?.012:.045);float a=h21(gl_FragCoord.xy*.37)*6.283;vec2 r=vec2(cos(a),sin(a))*.045;vec3 X=normalize(cross(uSun,vec3(0,1,0))),Y=cross(X,uSun);
  float s=sunTap(w)*.28;s+=(sunTap(w+X*r.x+Y*r.y)+sunTap(w-X*r.x-Y*r.y)+sunTap(w-X*r.y+Y*r.x)+sunTap(w+X*r.y-Y*r.x))*.18;
  if(uRifle>.5){vec3 p=(uRifleM*vec4(vW+N*.003,1.)).xyz*.5+.5;float q=0.;vec2 t=vec2(1.1/1024.);q+=texture(uShadow2,vec3(p.xy+t*vec2(-1,-1),p.z-.0008));q+=texture(uShadow2,vec3(p.xy+t*vec2(1,-1),p.z-.0008));q+=texture(uShadow2,vec3(p.xy+t*vec2(-1,1),p.z-.0008));q+=texture(uShadow2,vec3(p.xy+t*vec2(1,1),p.z-.0008));s*=q*.25;}
  return s;}

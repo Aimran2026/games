@@ -13,7 +13,7 @@ const BENCHES = [{ x: -10.9, z: -22.5, r: PI / 2 }, { x: -10.9, z: -7.5, r: PI /
 function paneM(p) { const a0 = p.s / NSEG * PI, a1 = (p.s + 1) / NSEG * PI, A = roofPt(a0), B = roofPt(a1), dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy); return M.chain(M.T((A[0] + B[0]) / 2, (A[1] + B[1]) / 2 + 0.02, p.z), M.RZ(Math.atan2(dy, dx)), M.S(L - 0.06, 1, 1)); }
 function refreshStation() { MESH.pane.clear(); for (const p of panes) MESH.pane.add(paneM(p), 1, 1, 1, (p.s * 7 + p.k * 13) % 50 * 0.21); MESH.pier.clear(); MESH.pierB.clear(); PIERS.forEach((p, i) => { (p.broken ? MESH.pierB : MESH.pier).add(M.mul(M.T(p.x, 0, p.z), M.RY((i * 2 % 4) * PI / 2)), 1, 1, 1, i * 0.37); }); staticDirty = true; }
 
-const STATIC = ['hall', 'rib', 'bar', 'pane', 'pier', 'pierB', 'bench', 'lamp', 'wagon'], DYN = ['clock', 'rod', 'mark', ...Object.keys(PIECE).filter(k => k !== 'casing'), ...Object.keys(RB).map(k => 'r_' + k)], VIEW = ['rifle', 'rbolt', 'mag', 'handR', 'handL'];
+const STATIC = ['hall', 'rib', 'bar', 'pane', 'pier', 'pierB', 'bench', 'lamp', 'wagon'], DYN = ['clock', 'rod', 'mark', 'rocket', ...Object.keys(PIECE).filter(k => k !== 'casing'), ...Object.keys(RB).map(k => 'r_' + k)], VIEW = ['rifle', 'rbolt', 'mag', 'handR', 'handL'];
 
 // ---- sun camera fitted to the hall ----
 const sunFrame = M.frame([0, 0, 0], V.mul(SUN, -1), [0, 0, -1]), sunView = M.rigidInv(sunFrame);

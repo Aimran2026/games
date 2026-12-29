@@ -29,6 +29,8 @@
   #cross { left: 50%; top: 50%; --g: 6px; } #cross i { position: absolute; background: #fff3e0; box-shadow: 0 0 3px #000; } #cross i:nth-child(1) { width: 9px; height: 2px; left: var(--g); top: -1px; } #cross i:nth-child(2) { width: 9px; height: 2px; right: var(--g); top: -1px; } #cross i:nth-child(3) { width: 2px; height: 9px; top: var(--g); left: -1px; } #cross i:nth-child(4) { width: 2px; height: 9px; bottom: var(--g); left: -1px; }
   #hit { left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; opacity: 0; background: linear-gradient(45deg, transparent 47%, #fff 47% 53%, transparent 53%), linear-gradient(-45deg, transparent 47%, #fff 47% 53%, transparent 53%); -webkit-mask: radial-gradient(circle, transparent 5px, #000 6px); mask: radial-gradient(circle, transparent 5px, #000 6px); } #hit.go { animation: hit .22s; } @keyframes hit { 0% { opacity: 1; transform: scale(1.25); } 100% { opacity: 0; } }
   #banner { left: 0; right: 0; top: 24%; text-align: center; opacity: 0; } #banner b { display: block; font-size: clamp(36px, 6vw, 68px); letter-spacing: .1em; color: #ffd9a6; } #banner span { font-size: 19px; color: #f3d6b8; } #banner.go { animation: ban 3s; } @keyframes ban { 0% { opacity: 0; transform: translateY(12px); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+  #tip { left: 0; right: 0; bottom: 30px; text-align: center; font-size: 17px; color: #ffe3c4; } .touch #tip { bottom: 12px; font-size: 14px; } #warn { left: 50%; margin-left: -80px; width: 160px; box-sizing: border-box; top: 13%; text-align: center; font-size: 22px; font-weight: 900; letter-spacing: .12em; padding: 5px 0; border-radius: 4px; background: #c22a12; color: #fff; animation: warn .4s infinite alternate; } @keyframes warn { to { opacity: .35; } }
+  #bAuto { display: none; } .touch #bAuto { display: inline-block; }
   #prof { position: fixed; left: 24px; top: 60px; z-index: 9; margin: 0; background: rgba(0,0,0,.72); color: #ffe2c0; font: 13px/1.5 Consolas, monospace; padding: 10px 14px; border-radius: 6px; pointer-events: none; }
   /* touch controls, shown only when the game is played with fingers */
   #touch, #turn, .tkeys { display: none; }
@@ -39,8 +41,9 @@
   #touch button.on { background: rgba(232,117,42,.75); }
   #touch [data-k=fire] { width: 92px; height: 92px; font-size: 17px; right: calc(26px + env(safe-area-inset-right)); bottom: 34px; background: rgba(200,80,25,.5); }
   #touch [data-k=aim] { right: calc(134px + env(safe-area-inset-right)); bottom: 26px; }
-  #touch [data-k=jump] { right: calc(116px + env(safe-area-inset-right)); bottom: 104px; }
+  #touch [data-k=jump] { right: calc(106px + env(safe-area-inset-right)); bottom: 178px; }
   #touch [data-k=reload] { right: calc(34px + env(safe-area-inset-right)); bottom: 140px; }
+  #touch [data-k=crouch] { right: calc(206px + env(safe-area-inset-right)); bottom: 26px; font-size: 11px; } #touch [data-k=hide] { right: calc(116px + env(safe-area-inset-right)); bottom: 104px; } #touch .far { opacity: .45; }
   #touch [data-k=pause] { width: 46px; height: 46px; border-radius: 10px; right: calc(16px + env(safe-area-inset-right)); top: 12px; font-size: 16px; }
   #ring { position: absolute; width: 124px; height: 124px; margin: -62px; border-radius: 50%; border: 2px solid rgba(255,225,190,.45); background: rgba(30,14,8,.28); box-sizing: border-box; opacity: 0; pointer-events: none; left: calc(104px + env(safe-area-inset-left)); top: calc(100% - 100px); }
   .touch #ring { opacity: .5; } .touch #ring.on { opacity: 1; } #ring.run { border-color: #ff9a4a; }
@@ -56,9 +59,9 @@
 <div id="hud" class="hidden">
   <div class="h" id="round"></div><div class="h" id="score">0</div>
   <div class="h" id="bl"><span>HEALTH</span><div><b id="hp"></b></div></div><div class="h" id="ammo"></div>
-  <div class="h" id="cross"><i></i><i></i><i></i><i></i></div><div class="h" id="hit"></div><div class="h" id="banner"></div>
+  <div class="h" id="cross"><i></i><i></i><i></i><i></i></div><div class="h" id="hit"></div><div class="h" id="banner"></div><div class="h" id="tip"></div><div class="h hidden" id="warn">ROCKET!</div>
 </div>
-<div id="touch"><div id="ring"><div id="knob"></div></div><button data-k="fire">FIRE</button><button data-k="aim">AIM</button><button data-k="jump">JUMP</button><button data-k="reload">RELOAD</button><button data-k="pause" aria-label="Pause">II</button></div>
+<div id="touch"><div id="ring"><div id="knob"></div></div><button data-k="fire">FIRE</button><button data-k="aim">AIM</button><button data-k="jump">JUMP</button><button data-k="crouch" id="bCrouch">CROUCH</button><button data-k="hide" id="bHide">HIDE</button><button data-k="reload">RELOAD</button><button data-k="pause" aria-label="Pause">II</button></div>
 <div class="ov" id="turn"><i></i><p>Turn your phone sideways to play.</p></div>
 <div class="ov hidden" id="lost" style="z-index:9"><p>The browser closed the game's graphics, usually to free memory.</p><button id="bReload">RELOAD THE GAME</button></div>
 <pre id="prof" class="hidden"></pre>
@@ -66,10 +69,10 @@
   <h1>SUNDOWN STATION</h1>
   <p>Rusted robots are walking out of the old tunnel. Hold the platform for five rounds.</p>
   <button id="bStart">START</button><button class="alt snd">SOUND: ON</button>
-  <div class="keys"><b>W A S D</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Left click</b> shoot &nbsp; <b>Right click</b> aim<br><b>R</b> reload &nbsp; <b>Shift</b> run &nbsp; <b>Space</b> jump &nbsp; <b>P</b> pause &nbsp; <b>M</b> sound &nbsp; <b>F3</b> frame times</div>
-  <p class="tkeys">Left thumb moves, push further to run. Right thumb looks. Hold FIRE and drag to aim while shooting.</p>
+  <div class="keys"><b>W A S D</b> move &nbsp; <b>Mouse</b> look &nbsp; <b>Left click</b> shoot &nbsp; <b>Right click</b> aim<br><b>R</b> reload &nbsp; <b>Shift</b> run &nbsp; <b>Space</b> jump &nbsp; <b>C</b> crouch &nbsp; <b>Q</b> hide behind cover<br> <b>P</b> pause &nbsp; <b>M</b> sound &nbsp; <b>F3</b> frame times</div>
+  <p class="tkeys">Left thumb moves, and the gun follows the nearest robot by itself. Hold FIRE to shoot. HIDE takes cover behind a pier or bench. Drag the right side to look around.</p>
 </div>
-<div class="ov hidden" id="pause"><h1>PAUSED</h1><p>Aim for the head. Piers stop robot fire until you break them.</p><button id="bResume">RESUME</button><button class="alt" id="bRestart">RESTART GAME</button><button class="alt snd">SOUND: ON</button><button class="alt" id="bQuit">QUIT TO TITLE</button></div>
+<div class="ov hidden" id="pause"><h1>PAUSED</h1><p>Aim for the head. Hide behind a pier to stop robot fire. Rockets break piers, but you can shoot a rocket out of the air.</p><button id="bResume">RESUME</button><button class="alt" id="bRestart">RESTART GAME</button><button class="alt snd">SOUND: ON</button><button class="alt" id="bAuto">AUTO AIM: ON</button><button class="alt" id="bQuit">QUIT TO TITLE</button></div>
 <div class="ov hidden" id="end"><h1 id="endT"></h1><p id="endM"></p><p id="endS"></p><button id="retry">RETRY THIS ROUND</button><button class="alt" id="bAgain">NEW GAME</button></div>
 <div class="ov hidden" id="nogl"><h1>SUNDOWN STATION</h1><p>This game needs WebGL 2. Please try a current version of Chrome, Edge, Firefox or Safari.</p></div>
 <script>
